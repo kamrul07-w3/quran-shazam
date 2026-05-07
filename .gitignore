@@ -1,0 +1,4 @@
+# Large model files
+onnx_model/*.onnx
+__pycache__/
+*.pyc
