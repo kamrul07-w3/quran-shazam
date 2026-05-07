@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quran-shazam
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quran-shazam
+  template:
+    metadata:
+      labels:
+        app: quran-shazam
+    spec:
+      imagePullSecrets:
+      - name: ghcr-secret
+      containers:
+      - name: quran-shazam
+        image: ghcr.io/kamrul07-w3/quran-shazam:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 7860
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "200m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quran-shazam
+  namespace: default
+spec:
+  selector:
+    app: quran-shazam
+  ports:
+  - port: 80
+    targetPort: 7860
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: quran-shazam
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: nginx
+spec:
+  rules:
+  - host: quran.devtek.uk
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: quran-shazam
+            port:
+              number: 80
+  - host: quran-shazam.devtek.uk
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: quran-shazam
+            port:
+              number: 80
